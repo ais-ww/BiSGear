@@ -1,7 +1,7 @@
 {
   "Author": "Ais",
   "Name": "BiS Gear",
-  "Punchline": "Shows best in slot sets for every job, directly in game.",
+  "Punchline": "Display best in slot sets for every job, directly in game.",
   "Description": "Display the best in slot gear for your job, including materia and consumables, and see where to get each piece.\n\nType /bis to open it.\nSets come from The Balance.",
   "ApplicableVersion": "any",
   "Tags": ["best in slot", "gear", "materia"],
