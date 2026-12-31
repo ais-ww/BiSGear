@@ -8,7 +8,7 @@ Display the best in slot gear for your job, including materia and consumables, a
 
 Type `/bis` to open it.
 
-(Sets come from The Balance.)
+Sets come from The Balance (https://www.thebalanceffxiv.com/)
 
 ## Repository
 
