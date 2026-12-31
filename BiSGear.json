@@ -2,7 +2,7 @@
   "Author": "Ais",
   "Name": "BiS Gear",
   "Punchline": "Display best in slot sets for every job, directly in game.",
-  "Description": "Display the best in slot gear for your job, including materia and consumables, and see where to get each piece.\n\nType /bis to open it.\n\nSets come from The Balance (https://www.thebalanceffxiv.com/)",
+  "Description": "Display the best in slot gear for your job, including materia and consumables, and see where to get each piece.\n\nType /bis to open it.\n\nSets come from The Balance (thebalanceffxiv.com)",
   "ApplicableVersion": "any",
   "Tags": ["best in slot", "gear", "materia"],
   "RepoUrl": "https://github.com/ais-ww/BiSGear",

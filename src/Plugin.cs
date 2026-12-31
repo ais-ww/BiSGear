@@ -45,7 +45,7 @@ public sealed class Plugin : IDalamudPlugin
 
         commands.AddHandler(Command, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Show the best in slot for your job. /bis war shows another job.",
+            HelpMessage = "Show the best in slot for your job.\n/bis job shows another job.",
         });
         pluginInterface.UiBuilder.Draw += windows.Draw;
         pluginInterface.UiBuilder.OpenMainUi += OpenMain;
