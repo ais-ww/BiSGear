@@ -30,7 +30,8 @@ public sealed class Plugin : IDalamudPlugin
         IDataManager data,
         ITextureProvider textures,
         IPluginLog log,
-        IChatGui chat)
+        IChatGui chat,
+        IGameInventory inventory)
     {
         this.pluginInterface = pluginInterface;
         this.commands = commands;
@@ -40,7 +41,7 @@ public sealed class Plugin : IDalamudPlugin
         library = new BisLibrary(log);
         var book = new ItemBook(data.Excel, data.GetFile<LgbFile>, Origins.Parse(Embedded("item-sources.json")));
         window = new BisWindow(library, book, Task.Run(book.Prepare), textures, Configuration.Load(pluginInterface),
-            Sims.Parse(Embedded("sims.json")));
+            Sims.Parse(Embedded("sims.json")), new Wardrobe(inventory, book), CurrentJob);
         windows.AddWindow(window);
 
         commands.AddHandler(Command, new CommandInfo(OnCommand)

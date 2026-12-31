@@ -187,6 +187,34 @@ var chosenSets = one710.Picked(SheetParser.Parse("""{"sets":[{"name":"710 - DT R
 Check("one set can be taken from a sheet and renamed", one710.Url.EndsWith("/shortlink/abc") &&
     chosenSets.Count == 1 && chosenSets[0].Name == "474 SKS - Relic" && chosenSets[0].Items[Slot.Weapon].Id == 1);
 
+var wantedRings = new GearSet("rings", false, new Dictionary<Slot, Piece>
+{
+    [Slot.RingLeft] = new Piece(9, [1u, 2u]),
+    [Slot.RingRight] = new Piece(9, [3u, 3u]),
+    [Slot.Head] = new Piece(5, [1u, 4u]),
+    [Slot.Body] = new Piece(6, [1u]),
+}, 0);
+var marked = GearCheck.Compare(wantedRings,
+    [new Owned(9, [3u, 3u], true), new Owned(9, [2u, 1u], true), new Owned(5, [4u, 7u], false)]);
+Check("materia count whatever their order, on either ring", marked[Slot.RingLeft].Item == Have.Equipped &&
+    marked[Slot.RingLeft].Materia.All(hit => hit) && marked[Slot.RingRight].Materia.All(hit => hit));
+Check("a piece in the armoury is told apart from a missing one", marked[Slot.Head].Item == Have.Stored &&
+    marked[Slot.Head].Materia.SequenceEqual(new[] { false, true }) && marked[Slot.Body].Item == Have.Missing &&
+    !marked[Slot.Body].Materia[0]);
+var single = GearCheck.Compare(wantedRings, [new Owned(9, [3u, 3u], true)]);
+Check("one ring does not fill both ring slots", single[Slot.RingRight].Item == Have.Equipped &&
+    single[Slot.RingLeft].Item == Have.Missing);
+
+var relicSet = new GearSet("relic", false, new Dictionary<Slot, Piece>
+{
+    [Slot.Weapon] = new Piece(7, [], RelicStats: [("crit", 306), ("determination", 72)]),
+}, 0);
+Check("relic stats count whatever their order",
+    GearCheck.Compare(relicSet, [new Owned(7, [], true, [("determination", 72), ("crit", 306)])])[Slot.Weapon].Relic == true);
+Check("wrong relic stats are flagged",
+    GearCheck.Compare(relicSet, [new Owned(7, [], true, [("determination", 306), ("crit", 72)])])[Slot.Weapon].Relic == false &&
+    GearCheck.Compare(relicSet, [])[Slot.Weapon].Relic == false);
+
 var game = new FakeSources();
 game.Add(10, new Cost(100, "AAC Illustrated: HW Edition II", 4, false));
 game.Add(11, new Cost(20, "Old Coat", 1, false), new Cost(21, "Twine", 1, false));

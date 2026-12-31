@@ -186,6 +186,15 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level, 
             .FirstOrDefault();
     }
 
+    public uint MateriaItem(uint type, int grade) =>
+        Sheet<Materia>().GetRowOrDefault(type) is { } row && grade < row.Item.Count ? row.Item[grade].RowId : 0;
+
+    public (string Stat, int Value)? RelicStat(uint type, int grade) =>
+        Sheet<Materia>().GetRowOrDefault(type) is { } row && grade < row.Value.Count && row.Value[grade] > 0 &&
+        MateriaItem(type, grade) == 0
+            ? (Core.Stats.Key(row.BaseParam.RowId), row.Value[grade])
+            : null;
+
     public MateriaInfo? Materia(uint id)
     {
         if (materia == null)

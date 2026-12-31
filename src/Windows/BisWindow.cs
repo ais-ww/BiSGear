@@ -21,6 +21,9 @@ internal sealed class BisWindow : Window
     private const float Width = 840;
 
     private static readonly Vector4 Gold = new(0.87f, 0.74f, 0.48f, 1f);
+    private static readonly Vector4 Green = new(0.36f, 0.82f, 0.4f, 1f);
+    private static readonly Vector4 Yellow = new(0.95f, 0.82f, 0.22f, 1f);
+    private static readonly Vector4 Red = new(0.92f, 0.3f, 0.3f, 1f);
     private static readonly Slot[] Left = [Slot.Head, Slot.Body, Slot.Hand, Slot.Legs, Slot.Feet];
     private static readonly Slot[] Right = [Slot.Ears, Slot.Neck, Slot.Wrist, Slot.RingLeft, Slot.RingRight];
 
@@ -36,9 +39,13 @@ internal sealed class BisWindow : Window
     private (string Job, GearSet Set) totalled;
     private IReadOnlyList<StatLine> totals = [];
     private string damage = "";
+    private readonly Wardrobe wardrobe;
+    private readonly Func<string?> currentJob;
+    private bool checking;
+    private IReadOnlyDictionary<Slot, Mark>? marks;
 
     public BisWindow(BisLibrary library, ItemBook book, Task prepared, ITextureProvider textures, Configuration configuration,
-        IReadOnlyDictionary<string, string> sims)
+        IReadOnlyDictionary<string, string> sims, Wardrobe wardrobe, Func<string?> currentJob)
         : base("BiS Gear", ImGuiWindowFlags.AlwaysAutoResize)
     {
         this.library = library;
@@ -47,6 +54,8 @@ internal sealed class BisWindow : Window
         this.textures = textures;
         this.configuration = configuration;
         this.sims = sims;
+        this.wardrobe = wardrobe;
+        this.currentJob = currentJob;
     }
 
     public void Show(string? newJob)
@@ -122,13 +131,40 @@ internal sealed class BisWindow : Window
             ImGui.TextDisabled(note);
 
         var drawn = DrawSet(current);
-        var page = drawn.Page;
-        if (page.Length == 0)
-            return;
-
         ImGui.Separator();
-        if (ImGui.SmallButton(Etro.Owns(page) ? "Open in etro.gg" : "Open in xivgear.app"))
-            Util.OpenLink(page);
+        DrawFooter(drawn.Page);
+    }
+
+    private void DrawFooter(string page)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var start = ImGui.GetCursorPosX();
+        if (page.Length > 0)
+        {
+            if (ImGui.SmallButton(Etro.Owns(page) ? "Open in etro.gg" : "Open in xivgear.app"))
+                Util.OpenLink(page);
+            ImGui.SameLine();
+        }
+
+        var right = currentJob() == job;
+        var label = !right ? $"Switch to {job} to check your gear" : checking ? "Hide gear check" : "Check your gear";
+        ImGui.SetCursorPosX(start + Width * scale - ImGui.CalcTextSize(label).X - ImGui.GetStyle().FramePadding.X * 2);
+        using (ImRaii.Disabled(!right))
+        {
+            if (ImGui.SmallButton($"{label}##check"))
+                checking = !checking;
+        }
+
+        if (right && ImGui.IsItemHovered())
+            ImGui.SetTooltip("Green: equipped\nYellow: in your armoury or bags\nRed: missing");
+    }
+
+    private void Outline(Vector4 color)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var edge = new Vector2(scale);
+        ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin() - edge, ImGui.GetItemRectMax() + edge,
+            ImGui.GetColorU32(color), 4 * scale, ImDrawFlags.None, 2 * scale);
     }
 
     private void JobRow(string other)
@@ -179,6 +215,7 @@ internal sealed class BisWindow : Window
         }
 
         DrawComments(SheetParser.Comments(section.Sets, shown));
+        marks = checking && currentJob() == job ? GearCheck.Compare(shown, wardrobe.Holding(shown)) : null;
 
         var row = ImGui.GetCursorPos();
         var frame = ImGui.GetFrameHeight();
@@ -340,7 +377,7 @@ internal sealed class BisWindow : Window
         var item = Info(piece.Id, piece.Custom);
         var free = area - CardWidth(item, piece);
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0, free / 2));
-        Card(item, piece.Materia, piece.Relic);
+        Card(item, piece.Materia, piece.Relic, marks?.GetValueOrDefault(slot));
     }
 
     private float CardWidth(ItemInfo item, Piece piece)
@@ -428,7 +465,7 @@ internal sealed class BisWindow : Window
             return;
 
         using var id = ImRaii.PushId((int)slot);
-        Card(Info(piece.Id, piece.Custom), piece.Materia, piece.Relic);
+        Card(Info(piece.Id, piece.Custom), piece.Materia, piece.Relic, marks?.GetValueOrDefault(slot));
     }
 
     private ItemInfo Info(uint id, Custom? custom) => custom == null
@@ -437,9 +474,11 @@ internal sealed class BisWindow : Window
 
     private static string RelicLine(string stats) => $"Relic stats:   {stats}";
 
-    private void Card(ItemInfo item, IReadOnlyList<uint> melds, string relic = "")
+    private void Card(ItemInfo item, IReadOnlyList<uint> melds, string relic = "", Mark? mark = null)
     {
         Icon(item.Icon, 40);
+        if (mark != null)
+            Outline(mark.Item switch { Have.Equipped => Green, Have.Stored => Yellow, _ => Red });
         ImGui.SameLine();
 
         using var group = ImRaii.Group();
@@ -457,15 +496,20 @@ internal sealed class BisWindow : Window
             ImGui.TextUnformatted(item.Bonus);
 
         if (relic.Length > 0)
+        {
             ImGui.TextUnformatted(RelicLine(relic));
+            if (mark?.Relic is { } right)
+                Outline(right ? Green : Red);
+        }
 
         var first = true;
-        foreach (var meld in melds)
+        for (var i = 0; i < melds.Count; i++)
         {
-            if (book.Materia(meld) is not { } materia)
+            if (book.Materia(melds[i]) is not { } materia)
                 continue;
 
-            Materia(meld, $"{materia.Short} +{materia.Value}", 20, !first);
+            Materia(melds[i], $"{materia.Short} +{materia.Value}", 20, !first,
+                mark == null ? null : mark.Materia[i] ? Green : Red);
             first = false;
         }
     }
@@ -590,7 +634,7 @@ internal sealed class BisWindow : Window
             ImGui.NewLine();
     }
 
-    private void Materia(uint id, string text, float size, bool sameLine = true)
+    private void Materia(uint id, string text, float size, bool sameLine = true, Vector4? outline = null)
     {
         var scale = ImGuiHelpers.GlobalScale;
         var style = ImGui.GetStyle();
@@ -606,6 +650,8 @@ internal sealed class BisWindow : Window
         using (ImRaii.Group())
         {
             Icon(item.Icon, size);
+            if (outline is { } color)
+                Outline(color);
             ImGui.SameLine(0, style.ItemInnerSpacing.X);
             ImGui.TextUnformatted(text);
         }
