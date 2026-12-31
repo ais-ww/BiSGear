@@ -491,7 +491,7 @@ internal sealed class BisWindow : Window
         if (!popup)
             return;
 
-        ImGui.TextColored(Gold, "How to get it");
+        ImGui.TextColored(Gold, "How to get??");
         DrawSteps(item.Obtain);
     }
 
