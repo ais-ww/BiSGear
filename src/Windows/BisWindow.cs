@@ -29,13 +29,16 @@ internal sealed class BisWindow : Window
     private readonly Task prepared;
     private readonly ITextureProvider textures;
     private readonly Configuration configuration;
+    private readonly IReadOnlyDictionary<string, string> sims;
     private string job = Catalog.Jobs[0];
     private int entry;
     private GearSet? chosen;
     private (string Job, GearSet Set) totalled;
     private IReadOnlyList<StatLine> totals = [];
+    private string damage = "";
 
-    public BisWindow(BisLibrary library, ItemBook book, Task prepared, ITextureProvider textures, Configuration configuration)
+    public BisWindow(BisLibrary library, ItemBook book, Task prepared, ITextureProvider textures, Configuration configuration,
+        IReadOnlyDictionary<string, string> sims)
         : base("BiS Gear", ImGuiWindowFlags.AlwaysAutoResize)
     {
         this.library = library;
@@ -43,6 +46,7 @@ internal sealed class BisWindow : Window
         this.prepared = prepared;
         this.textures = textures;
         this.configuration = configuration;
+        this.sims = sims;
     }
 
     public void Show(string? newJob)
@@ -117,7 +121,18 @@ internal sealed class BisWindow : Window
         if (Catalog.Note(job, current.Name) is { Length: > 0 } note)
             ImGui.TextDisabled(note);
 
-        var page = DrawSet(current).Page;
+        var drawn = DrawSet(current);
+        var comments = SheetParser.Comments(current.Sets, drawn);
+        if (comments.Length > 0)
+        {
+            ImGui.Separator();
+            ImGui.TextUnformatted("Set description:");
+            using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + Width * scale);
+            using var color = ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled));
+            ImGui.TextUnformatted(comments);
+        }
+
+        var page = drawn.Page;
         if (page.Length == 0)
             return;
 
@@ -156,7 +171,7 @@ internal sealed class BisWindow : Window
                 {
                     if (sets[i].Separator)
                     {
-                        ImGui.TextDisabled(sets[i].Name);
+                        ImGui.TextDisabled(Heading(sets, i));
                         continue;
                     }
 
@@ -224,17 +239,22 @@ internal sealed class BisWindow : Window
         {
             totalled = key;
             totals = Totals(shown);
+            damage = sims.GetValueOrDefault(Sims.Key(job, shown), "");
         }
 
         if (totals.Count == 0 || shown.Items.Values.All(piece => piece.Custom is { Stats: null }))
             return;
 
-        using var table = ImRaii.Table("##stats", totals.Count,
+        using var table = ImRaii.Table("##stats", totals.Count + 1,
             ImGuiTableFlags.Borders | ImGuiTableFlags.SizingStretchSame, TableSize());
         if (!table)
             return;
 
         ImGui.TableNextRow();
+        ImGui.TableNextColumn();
+        Middle("SIM", ImGui.GetColorU32(ImGuiCol.TextDisabled));
+        Middle(damage.Length > 0 ? damage : " ", ImGui.GetColorU32(Gold));
+        Middle(damage.Length > 0 ? Sims.Unit(damage) : " ", ImGui.GetColorU32(ImGuiCol.TextDisabled));
         foreach (var line in totals)
         {
             ImGui.TableNextColumn();
@@ -602,7 +622,18 @@ internal sealed class BisWindow : Window
     private string Label(GearSet gear)
     {
         var level = SheetParser.ItemLevel(gear, piece => Info(piece.Id, piece.Custom).Level);
-        return level > 0 ? $"{gear.Name}  (i{level})" : gear.Name;
+        var name = UsesRelic(gear) ? SheetParser.Relic(gear.Name) : gear.Name;
+        return level > 0 ? $"{name}  (i{level})" : name;
+    }
+
+    private bool UsesRelic(GearSet gear) =>
+        gear.Items.TryGetValue(Slot.Weapon, out var weapon) &&
+        (weapon.RelicStats is { Count: > 0 } || Info(weapon.Id, weapon.Custom).Obtain.Any(step => step.Kind == StepKind.Relic));
+
+    private string Heading(IReadOnlyList<GearSet> sets, int index)
+    {
+        var under = sets.Skip(index + 1).TakeWhile(gear => !gear.Separator).ToList();
+        return under.Count > 0 && under.All(UsesRelic) ? SheetParser.Relic(sets[index].Name) : sets[index].Name;
     }
 
     private void Waiting(bool failed)

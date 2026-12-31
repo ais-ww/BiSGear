@@ -159,6 +159,28 @@ Check("a favorite comes first, and a heading left empty goes",
     Favorites.Order("WAR", "Savage", listedSets, [Favorites.Key("WAR", "Savage", three)]).SequenceEqual([three, heading, one, two]));
 Check("with no favorite the order is kept", Favorites.Order("WAR", "Savage", listedSets, []).SequenceEqual(listedSets));
 
+var simmed = Marked("2.50", 1) with { Food = 7 };
+Check("a sim value belongs to one job and one gear", Sims.Key("WAR", simmed) == Sims.Key("WAR", simmed with { Name = "other name", Page = "x" }) &&
+    Sims.Key("WAR", simmed) != Sims.Key("PLD", simmed) && Sims.Key("WAR", simmed) != Sims.Key("WAR", simmed with { Food = 8 }));
+Check("a dmg per 100 potency value is told apart from dps", Sims.Unit("12402.73") == "DMG/100p" && Sims.Unit("24256") == "DPS" && Sims.Unit("") == "");
+Check("sim values are read", Sims.Parse("{\"AB\": \"24256\"}")["AB"] == "24256");
+
+var commented = SheetParser.Parse("""{"sets":[{"name":"2.50","description":" Meld order matters. ","items":{"Weapon":{"id":1}}},{"name":"2.45","items":{"Weapon":{"id":2}}}]}""");
+Check("the comment under a set is read", commented[0].Comment == "Meld order matters." && commented[1].Comment == "");
+
+var grouped = SheetParser.Parse("""{"sets":[{"name":"Tome rings","isSeparator":true,"description":"Augment one."},{"name":"a","items":{"Weapon":{"id":1}}},{"name":"b","description":"Slow.","items":{"Weapon":{"id":2}}},{"name":"Other","isSeparator":true},{"name":"c","items":{"Weapon":{"id":3}}}]}""");
+Check("the comment of a heading goes with every set under it", SheetParser.Comments(grouped, grouped[1]) == "Augment one." &&
+    SheetParser.Comments(grouped, grouped[2]) == "Augment one.\n\nSlow." && SheetParser.Comments(grouped, grouped[4]) == "");
+
+Check("relic goes after the name, once", SheetParser.Relic("2.39") == "2.39 - Relic" && SheetParser.Relic("Max ilvl") == "Max ilvl - Relic" &&
+    SheetParser.Relic("2.41 Relic SPS") == "2.41 Relic SPS" && SheetParser.Relic("=== FRU ===") == "=== FRU - Relic ===");
+
+var both = Catalog.For("DRG", """{"children":[]}""", """{"DRG":[{"name":"Futures Rewritten (FRU)","links":["bis:drg/ultimate/fru","abc"]}]}""")
+    .First(entry => entry.Name == "Futures Rewritten (FRU)").Sources;
+Check("a published sheet can be listed next to a shared one", both.Count == 2 &&
+    both[0] == new Source("https://staticbis.xivgear.app/drg/ultimate/fru.json", "https://xivgear.app/?page=bis%7Cdrg%7Cultimate%7Cfru") &&
+    both[1].Url.EndsWith("/shortlink/abc"));
+
 var game = new FakeSources();
 game.Add(10, new Cost(100, "AAC Illustrated: HW Edition II", 4, false));
 game.Add(11, new Cost(20, "Old Coat", 1, false), new Cost(21, "Twine", 1, false));

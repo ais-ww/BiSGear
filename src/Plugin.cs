@@ -38,10 +38,9 @@ public sealed class Plugin : IDalamudPlugin
         this.chat = chat;
 
         library = new BisLibrary(log);
-        using var sources = typeof(Plugin).Assembly.GetManifestResourceStream("item-sources.json")!;
-        using var reader = new StreamReader(sources);
-        var book = new ItemBook(data.Excel, data.GetFile<LgbFile>, Origins.Parse(reader.ReadToEnd()));
-        window = new BisWindow(library, book, Task.Run(book.Prepare), textures, Configuration.Load(pluginInterface));
+        var book = new ItemBook(data.Excel, data.GetFile<LgbFile>, Origins.Parse(Embedded("item-sources.json")));
+        window = new BisWindow(library, book, Task.Run(book.Prepare), textures, Configuration.Load(pluginInterface),
+            Sims.Parse(Embedded("sims.json")));
         windows.AddWindow(window);
 
         commands.AddHandler(Command, new CommandInfo(OnCommand)
@@ -59,6 +58,13 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.OpenMainUi -= OpenMain;
         windows.RemoveAllWindows();
         library.Dispose();
+    }
+
+    private static string Embedded(string name)
+    {
+        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream(name)!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     private void OnCommand(string command, string arguments)

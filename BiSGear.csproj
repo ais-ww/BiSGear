@@ -1,6 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.3.7.0</Version>
+    <Version>0.3.8.0</Version>
     <Description>Best in slot sets for every job, in game.</Description>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
@@ -12,6 +12,7 @@
   <ItemGroup>
     <EmbeddedResource Include="bis-links.json" LogicalName="bis-links.json" />
     <EmbeddedResource Include="item-sources.json" LogicalName="item-sources.json" />
+    <EmbeddedResource Include="sims.json" LogicalName="sims.json" />
     <None Include="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

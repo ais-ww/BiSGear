@@ -30,7 +30,7 @@ public sealed record Piece(uint Id, IReadOnlyList<uint> Materia, Custom? Custom 
 }
 
 public sealed record GearSet(string Name, bool Separator, IReadOnlyDictionary<Slot, Piece> Items, uint Food,
-    Custom? CustomFood = null, int Level = 100, int Sync = 0, int Party = 5, string Race = "", string Page = "");
+    Custom? CustomFood = null, int Level = 100, int Sync = 0, int Party = 5, string Race = "", string Page = "", string Comment = "");
 
 public static class SheetParser
 {
@@ -92,7 +92,9 @@ public static class SheetParser
         var name = set.TryGetProperty("name", out var text) ? text.GetString() ?? "" : "";
         var separator = set.TryGetProperty("isSeparator", out var flag) && flag.ValueKind == JsonValueKind.True;
         var food = Number(set, "food");
-        return new GearSet(name.Trim(), separator || items.Count == 0, items, Id(food), custom.GetValueOrDefault(food));
+        var comment = set.TryGetProperty("description", out var about) && about.ValueKind == JsonValueKind.String ? about.GetString()! : "";
+        return new GearSet(name.Trim(), separator || items.Count == 0, items, Id(food), custom.GetValueOrDefault(food),
+            Comment: comment.Trim());
     }
 
     private static GearSet Sheet(GearSet set, JsonElement root) => set with
@@ -127,6 +129,25 @@ public static class SheetParser
             .OrderByDescending(materia => materia.Count)
             .ThenBy(materia => materia.Id)
             .ToList();
+
+    public static string Comments(IReadOnlyList<GearSet> sets, GearSet set)
+    {
+        var heading = "";
+        foreach (var other in sets)
+        {
+            if (ReferenceEquals(other, set))
+                break;
+            if (other.Separator)
+                heading = other.Comment;
+        }
+
+        return string.Join("\n\n", new[] { heading, set.Comment }.Where(comment => comment.Length > 0));
+    }
+
+    public static string Relic(string name) =>
+        name.Contains("relic", StringComparison.OrdinalIgnoreCase) ? name
+        : name.EndsWith(" ===", StringComparison.Ordinal) ? $"{name[..^4]} - Relic ==="
+        : $"{name} - Relic";
 
     public static int ItemLevel(GearSet set, Func<Piece, int> level)
     {

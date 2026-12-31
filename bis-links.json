@@ -12,7 +12,7 @@
     { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["5cff0518-52bd-49d4-bc2d-eb5defc530b1"] }
   ],
   "WHM": [
-    { "name": "Savage", "links": ["73551d94-354a-4e30-9205-5d52d2efaf3f"] },
+    { "name": "Savage", "links": ["98c97e50-3cf7-47f9-908b-653d2920dda1"] },
     { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["f5a6ab53-cb53-4038-8636-9a1bee68a60c", "ad739678-0688-4db9-b050-97384520c63a"] },
     { "name": "Futures Rewritten (FRU)", "links": ["fa2d771d-3d1a-4aa9-8194-974271c58105", "8ac8ddf0-2fb2-45b3-aafd-c8e182000be2", "e08af1db-b169-4a81-bcc9-9150dc044427", "c84016a0-1956-4681-a564-bf59dbd27770"] },
     { "name": "The Omega Protocol (TOP)", "links": ["1e14df55-3f27-4fdc-acd9-597d92215862"] },
@@ -22,7 +22,7 @@
     { "name": "Savage", "links": ["a336bb11-552d-4634-b08f-cb3b4657bb61"] },
     { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["9193cf4b-7251-4b48-a16c-ea0981d1cf86", "ad739678-0688-4db9-b050-97384520c63a"] },
     { "name": "Dancing Mad (DMU)", "links": ["ffd3b151-f71a-43dd-a201-470637ba9abf", "4d43ba38-719d-4e85-9931-a49b551dc0c6"] },
-    { "name": "Futures Rewritten (FRU)", "links": ["6bb5fbca-35e6-4142-8bf0-9b50b80e900e"] }
+    { "name": "Futures Rewritten (FRU)", "links": ["6bb5fbca-35e6-4142-8bf0-9b50b80e900e", "b4af3dfa-93f4-487e-aade-580aa6bab995"] }
   ],
   "AST": [
     { "name": "Savage", "links": ["ef2cd3c9-7a44-42bb-9f8a-2815fa0e842d", "6281c579-48ce-408e-9859-2dacb4c1c140", "7f1cf8c9-a907-4d2d-8906-d5653425980a", "c2dc4aff-30f2-4119-b938-682ffc6efcd9", "bb2f9fe5-b3f6-45e9-aeaf-f25dbd156b01"] },
@@ -32,9 +32,9 @@
     { "name": "The Omega Protocol (TOP)", "links": ["2eacb6a0-d19a-446e-9029-7ef6986cc5d0"] }
   ],
   "SGE": [
-    { "name": "Savage", "links": ["9819c827-f701-4aec-8b21-2f46e37cb1e6", "cb86be25-c3c0-4abf-b63c-a1967f34d73e", "5a21d4d0-b46d-4f3a-92c1-b49b36455af9", "aa469de7-d685-4b6a-be2c-789961204c42"] },
+    { "name": "Savage", "links": ["9819c827-f701-4aec-8b21-2f46e37cb1e6", "cb86be25-c3c0-4abf-b63c-a1967f34d73e", "5a21d4d0-b46d-4f3a-92c1-b49b36455af9", "aa469de7-d685-4b6a-be2c-789961204c42", "05db8ac6-6eb5-41ab-9f46-aa1e9d87283c"] },
     { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["2dc6d1bd-915d-4a46-8f24-d6b722f89763", "ad739678-0688-4db9-b050-97384520c63a"] },
-    { "name": "Futures Rewritten (FRU)", "links": ["326bbcc1-6390-484e-91a7-c608eeba192e", "f5d6235f-4517-4328-9cb5-370d9d3c931f"] }
+    { "name": "Futures Rewritten (FRU)", "links": ["326bbcc1-6390-484e-91a7-c608eeba192e", "f5d6235f-4517-4328-9cb5-370d9d3c931f", "c0ffddaf-07be-4246-a660-026e331e707f"] }
   ],
   "MNK": [
     { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["25f6854f-de9c-4304-a2df-183e64350505"] }
@@ -42,6 +42,7 @@
   "DRG": [
     { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["d18f6f1e-94fe-4c54-8fe6-1330ea340a0a"] },
     { "name": "The Omega Protocol (TOP)", "links": ["cdc91c70-9a72-423c-8a73-a1651d67ccc5"] },
+    { "name": "Futures Rewritten (FRU)", "links": ["bis:drg/ultimate/fru", "b1295de8-5b7a-42cb-9853-f5f70bcefcc2"] },
     { "name": "Dragonsong's Reprise (DSR)", "links": ["etro:0ef3d6d5-4b29-4407-a415-ff238494a049"] },
     { "name": "The Epic of Alexander (TEA)", "links": ["8c507309-aa81-4eb8-be3e-184f4a5767fe"] },
     { "name": "The Weapon's Refrain (UWU)", "links": ["etro:ce9e422b-df7b-4147-93a5-ca35da2e510d"] },

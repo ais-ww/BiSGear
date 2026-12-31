@@ -143,9 +143,14 @@ public static class Catalog
             listed.GetValueOrDefault(name) ?? files.GetValueOrDefault(name) ?? [])).ToList();
     }
 
-    private static Source Listed(string id) => id.StartsWith(Etro.Prefix, StringComparison.Ordinal)
-        ? Etro.Source(id[Etro.Prefix.Length..])
+    private const string Published = "bis:";
+
+    private static Source Listed(string id) =>
+        id.StartsWith(Etro.Prefix, StringComparison.Ordinal) ? Etro.Source(id[Etro.Prefix.Length..])
+        : id.StartsWith(Published, StringComparison.Ordinal) ? Sheet(id[Published.Length..])
         : new Source(Shortlink + id, $"{Website}sl%7C{id}");
+
+    private static Source Sheet(string path) => new($"{Static}{path}.json", $"{Website}bis%7C{path.Replace("/", "%7C")}");
 
     private static void Add(Dictionary<string, List<Source>> sheets, string name, IEnumerable<Source> sources)
     {
