@@ -5,7 +5,12 @@ using System.Text.Json;
 
 namespace BiSGear.Core;
 
-public sealed record Source(string Url, string Page);
+public sealed record Source(string Url, string Page, string Only = "", string Label = "")
+{
+    public IReadOnlyList<GearSet> Picked(IReadOnlyList<GearSet> sets) => Only.Length == 0
+        ? sets
+        : sets.Where(set => !set.Separator && set.Name == Only).Select(set => set with { Name = Label }).ToList();
+}
 
 public sealed record Entry(string Name, IReadOnlyList<Source> Sources);
 
@@ -145,7 +150,17 @@ public static class Catalog
 
     private const string Published = "bis:";
 
-    private static Source Listed(string id) =>
+    private static Source Listed(string link)
+    {
+        var parts = link.Split('#', 2);
+        if (parts.Length == 1)
+            return Whole(link);
+
+        var names = parts[1].Split('=', 2);
+        return Whole(parts[0]) with { Only = names[0], Label = names[^1] };
+    }
+
+    private static Source Whole(string id) =>
         id.StartsWith(Etro.Prefix, StringComparison.Ordinal) ? Etro.Source(id[Etro.Prefix.Length..])
         : id.StartsWith(Published, StringComparison.Ordinal) ? Sheet(id[Published.Length..])
         : new Source(Shortlink + id, $"{Website}sl%7C{id}");

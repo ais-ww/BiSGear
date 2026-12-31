@@ -181,6 +181,12 @@ Check("a published sheet can be listed next to a shared one", both.Count == 2 &&
     both[0] == new Source("https://staticbis.xivgear.app/drg/ultimate/fru.json", "https://xivgear.app/?page=bis%7Cdrg%7Cultimate%7Cfru") &&
     both[1].Url.EndsWith("/shortlink/abc"));
 
+var one710 = Catalog.For("RPR", """{"children":[]}""", """{"RPR":[{"name":"Savage","links":["abc#710 - DT Relic=474 SKS - Relic"]}]}""")
+    .First(entry => entry.Name == "Savage").Sources[0];
+var chosenSets = one710.Picked(SheetParser.Parse("""{"sets":[{"name":"710 - DT Relic","items":{"Weapon":{"id":1}}},{"name":"2.49","items":{"Weapon":{"id":2}}}]}"""));
+Check("one set can be taken from a sheet and renamed", one710.Url.EndsWith("/shortlink/abc") &&
+    chosenSets.Count == 1 && chosenSets[0].Name == "474 SKS - Relic" && chosenSets[0].Items[Slot.Weapon].Id == 1);
+
 var game = new FakeSources();
 game.Add(10, new Cost(100, "AAC Illustrated: HW Edition II", 4, false));
 game.Add(11, new Cost(20, "Old Coat", 1, false), new Cost(21, "Twine", 1, false));

@@ -88,8 +88,8 @@ internal sealed class BisLibrary : IDisposable
         {
             var json = await http.GetStringAsync(source.Url);
             var sets = Etro.Owns(source.Url) ? [await LoadEtro(json)]
-                : titled ? SheetParser.Titled(json) : SheetParser.Parse(json);
-            return new Section(entry, sets.Select(set => set with { Page = source.Page }).ToList());
+                : titled && source.Only.Length == 0 ? SheetParser.Titled(json) : SheetParser.Parse(json);
+            return new Section(entry, source.Picked(sets).Select(set => set with { Page = source.Page }).ToList());
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
         {
