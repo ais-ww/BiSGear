@@ -34,7 +34,7 @@ public static class Catalog
     public const string Savage = "Savage";
     private const string Chaotic = "The Cloud of Darkness Min. ilvl (CoD)";
 
-    public static readonly IReadOnlyList<string> Names = [Savage, Chaotic, .. Ultimates.Select(u => u.Name)];
+    public static readonly IReadOnlyList<string> Names = [Savage, .. Ultimates.Select(u => u.Name), Chaotic];
 
     private const string Static = "https://staticbis.xivgear.app/";
     private const string Shortlink = "https://api.xivgear.app/shortlink/";

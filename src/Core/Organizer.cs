@@ -34,7 +34,7 @@ public static partial class Organizer
 
     public const string Merged = "Savage + Dancing Mad (DMU)";
 
-    private static string Dancing => Catalog.Names[2];
+    private static string Dancing => Catalog.Names[1];
 
     public static IReadOnlyList<Section> Arrange(IReadOnlyList<Section> sheets)
     {
@@ -110,7 +110,7 @@ public static partial class Organizer
     private static List<string> Mentioned(string text)
     {
         Regex[] ultimates = [Dmu(), Fru(), Top(), Dsr(), Tea(), Uwu(), Ucob()];
-        return ultimates.Select((pattern, index) => (pattern, Name: Catalog.Names[index + 2]))
+        return ultimates.Select((pattern, index) => (pattern, Name: Catalog.Names[index + 1]))
             .Where(ultimate => ultimate.pattern.IsMatch(text))
             .Select(ultimate => ultimate.Name)
             .ToList();

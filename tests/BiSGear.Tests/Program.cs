@@ -69,8 +69,8 @@ Check("a set for two ultimates is in both, and ordinary words are not acronyms",
     Sets("The Omega Protocol (TOP)") == "" && Sets("The Epic of Alexander (TEA)") == "2.46");
 
 var shipped = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "bis-links.json"));
-Check("every job has a chaotic set, and it sits right under savage", Catalog.Jobs.All(job =>
-    Catalog.For(job, """{"children":[]}""", shipped)[1] is { Name: "The Cloud of Darkness Min. ilvl (CoD)", Sources.Count: > 0 }));
+Check("every job has a chaotic set, and it sits after the ultimates", Catalog.Jobs.All(job =>
+    Catalog.For(job, """{"children":[]}""", shipped)[Catalog.Names.Count - 1] is { Name: "The Cloud of Darkness Min. ilvl (CoD)", Sources.Count: > 0 }));
 
 var merged = Organizer.Arrange(
 [
@@ -94,13 +94,13 @@ Check("an etro set reads relic stats, food, ring materia and sync",
     etro.Items[Slot.Weapon] is { Id: 40935, Relic: "DH 306   DET 72" } &&
     etro.Items[Slot.RingLeft].Materia.Count == 0 && etro.Items[Slot.RingRight].Materia.SequenceEqual([21u, 22u]));
 Check("an etro link points at etro", Catalog.For("DRG", """{"children":[]}""",
-    """{"DRG":[{"name":"The Unending Coil (UCoB)","links":["etro:abc"]}]}""").Last().Sources[0] is
+    """{"DRG":[{"name":"The Unending Coil (UCoB)","links":["etro:abc"]}]}""").Single(e => e.Name == "The Unending Coil (UCoB)").Sources[0] is
     { Url: "https://etro.gg/api/gearsets/abc/", Page: "https://etro.gg/gearset/abc" });
 
 Check("an entry of its own, like criterion, comes last and keeps every set",
     Catalog.For("RPR", """{"children":[]}""", shipped).Last().Name == "Criterion: Merchant's Tale" &&
     Organizer.Arrange([new Section("Criterion: Merchant's Tale", [Named("2.49 TOP week 1")])]).Last() is { Name: "Criterion: Merchant's Tale", Sets.Count: 1 } &&
-    Catalog.For("DRK", """{"children":[]}""", shipped).Last().Name == "The Unending Coil (UCoB)");
+    Catalog.For("DRK", """{"children":[]}""", shipped).Last().Name == "The Cloud of Darkness Min. ilvl (CoD)");
 
 Check("a sheet sharing its entry gets its own title as a heading",
     SheetParser.Titled("""{"name":"FRU Relic Sets","sets":[{"name":"2.17","items":{"Weapon":{"id":1}}}]}""") is
@@ -122,9 +122,9 @@ var index = """
     """;
 var war = Catalog.For("WAR", index, "{}");
 Check("every job has the same entries, newest ultimate first", war.Select(e => e.Name).SequenceEqual(
-    ["Savage", "The Cloud of Darkness Min. ilvl (CoD)", "Dancing Mad (DMU)", "Futures Rewritten (FRU)", "The Omega Protocol (TOP)",
-     "Dragonsong's Reprise (DSR)", "The Epic of Alexander (TEA)", "The Weapon's Refrain (UWU)", "The Unending Coil (UCoB)"]));
-Check("static sets point at their files", war[3].Sources is
+    ["Savage", "Dancing Mad (DMU)", "Futures Rewritten (FRU)", "The Omega Protocol (TOP)", "Dragonsong's Reprise (DSR)",
+     "The Epic of Alexander (TEA)", "The Weapon's Refrain (UWU)", "The Unending Coil (UCoB)", "The Cloud of Darkness Min. ilvl (CoD)"]));
+Check("static sets point at their files", war[2].Sources is
     [{ Url: "https://staticbis.xivgear.app/war/ultimate/fru.json", Page: "https://xivgear.app/?page=bis%7Cwar%7Cultimate%7Cfru" }]);
 Check("an entry nobody has a set for is empty", war[1].Sources.Count == 0);
 
