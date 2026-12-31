@@ -41,7 +41,7 @@ public sealed class Plugin : IDalamudPlugin
         using var sources = typeof(Plugin).Assembly.GetManifestResourceStream("item-sources.json")!;
         using var reader = new StreamReader(sources);
         var book = new ItemBook(data.Excel, data.GetFile<LgbFile>, Origins.Parse(reader.ReadToEnd()));
-        window = new BisWindow(library, book, Task.Run(book.Prepare), textures);
+        window = new BisWindow(library, book, Task.Run(book.Prepare), textures, Configuration.Load(pluginInterface));
         windows.AddWindow(window);
 
         commands.AddHandler(Command, new CommandInfo(OnCommand)

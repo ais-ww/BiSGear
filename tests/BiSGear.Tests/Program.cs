@@ -146,6 +146,19 @@ Check("classes map to their job", Catalog.JobFor("gla") == "PLD" && Catalog.JobF
 static string Show(IReadOnlyList<Step> steps) =>
     string.Join(" + ", steps.Select(s => s.From.Count > 0 ? $"{s.Text} [{Show(s.From)}]" : s.Text));
 
+static GearSet Marked(string name, uint weapon) =>
+    new(name, false, new Dictionary<Slot, Piece> { [Slot.Weapon] = new Piece(weapon, []) }, 0);
+var one = Marked("2.50", 1);
+var two = Marked("2.50", 2);
+var heading = new GearSet("=== Savage ===", true, new Dictionary<Slot, Piece>(), 0);
+var tail = new GearSet("=== Dancing Mad (DMU) ===", true, new Dictionary<Slot, Piece>(), 0);
+var three = Marked("MP set", 3);
+GearSet[] listedSets = [heading, one, two, tail, three];
+Check("sets with the same name are starred one by one", Favorites.Key("WAR", "Savage", one) != Favorites.Key("WAR", "Savage", two));
+Check("a favorite comes first, and a heading left empty goes",
+    Favorites.Order("WAR", "Savage", listedSets, [Favorites.Key("WAR", "Savage", three)]).SequenceEqual([three, heading, one, two]));
+Check("with no favorite the order is kept", Favorites.Order("WAR", "Savage", listedSets, []).SequenceEqual(listedSets));
+
 var game = new FakeSources();
 game.Add(10, new Cost(100, "AAC Illustrated: HW Edition II", 4, false));
 game.Add(11, new Cost(20, "Old Coat", 1, false), new Cost(21, "Twine", 1, false));

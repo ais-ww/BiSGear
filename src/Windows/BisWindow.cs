@@ -28,19 +28,21 @@ internal sealed class BisWindow : Window
     private readonly ItemBook book;
     private readonly Task prepared;
     private readonly ITextureProvider textures;
+    private readonly Configuration configuration;
     private string job = Catalog.Jobs[0];
     private int entry;
-    private int set;
+    private GearSet? chosen;
     private (string Job, GearSet Set) totalled;
     private IReadOnlyList<StatLine> totals = [];
 
-    public BisWindow(BisLibrary library, ItemBook book, Task prepared, ITextureProvider textures)
+    public BisWindow(BisLibrary library, ItemBook book, Task prepared, ITextureProvider textures, Configuration configuration)
         : base("BiS Gear", ImGuiWindowFlags.AlwaysAutoResize)
     {
         this.library = library;
         this.book = book;
         this.prepared = prepared;
         this.textures = textures;
+        this.configuration = configuration;
     }
 
     public void Show(string? newJob)
@@ -54,7 +56,7 @@ internal sealed class BisWindow : Window
     {
         job = newJob;
         entry = 0;
-        set = -1;
+        chosen = null;
     }
 
     public override void Draw()
@@ -100,7 +102,7 @@ internal sealed class BisWindow : Window
                     if (ImGui.Selectable($"{sections.Result[i].Name}##{i}", i == entry))
                     {
                         entry = i;
-                        set = -1;
+                        chosen = null;
                     }
                 }
             }
@@ -115,9 +117,7 @@ internal sealed class BisWindow : Window
         if (Catalog.Note(job, current.Name) is { Length: > 0 } note)
             ImGui.TextDisabled(note);
 
-        DrawSet(current.Sets);
-
-        var page = current.Sets[set].Page;
+        var page = DrawSet(current).Page;
         if (page.Length == 0)
             return;
 
@@ -141,30 +141,68 @@ internal sealed class BisWindow : Window
         ImGui.TextUnformatted(other);
     }
 
-    private void DrawSet(IReadOnlyList<GearSet> sets)
+    private GearSet DrawSet(Section section)
     {
-        if (set < 0 || set >= sets.Count || sets[set].Separator)
-            set = Enumerable.Range(0, sets.Count).FirstOrDefault(i => !sets[i].Separator, -1);
+        var sets = Favorites.Order(job, section.Name, section.Sets, configuration.Favorites);
+        var shown = chosen is { } picked && sets.Contains(picked) ? picked : sets.First(gear => !gear.Separator);
+        chosen = shown;
+
         ImGui.SetNextItemWidth(Width * ImGuiHelpers.GlobalScale);
-        using (var combo = ImRaii.Combo("##set", Label(sets[set])))
+        using (var combo = ImRaii.Combo("##set", Label(shown)))
         {
             if (combo)
             {
                 for (var i = 0; i < sets.Count; i++)
                 {
                     if (sets[i].Separator)
+                    {
                         ImGui.TextDisabled(sets[i].Name);
-                    else if (ImGui.Selectable($"{Label(sets[i])}##{i}", i == set))
-                        set = i;
+                        continue;
+                    }
+
+                    if (configuration.Favorites.Contains(Favorites.Key(job, section.Name, sets[i])))
+                    {
+                        using (ImRaii.PushFont(UiBuilder.IconFont))
+                            ImGui.TextColored(Gold, FontAwesomeIcon.Star.ToIconString());
+                        ImGui.SameLine();
+                    }
+
+                    if (ImGui.Selectable($"{Label(sets[i])}##{i}", sets[i] == shown))
+                        chosen = sets[i];
                 }
             }
         }
 
-        var shown = sets[set];
+        var row = ImGui.GetCursorPos();
+        var frame = ImGui.GetFrameHeight();
+        ImGui.SetCursorPosX(row.X + Width * ImGuiHelpers.GlobalScale - frame);
+        Star(Favorites.Key(job, section.Name, shown), frame);
+        if (SheetParser.MateriaNeeded(shown).Count > 0)
+            ImGui.SetCursorPos(row);
+
         DrawMateria(shown);
         DrawStats(shown);
 
         DrawGear(shown);
+        return shown;
+    }
+
+    private void Star(string key, float size)
+    {
+        var starred = configuration.Favorites.Contains(key);
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        using (ImRaii.PushColor(ImGuiCol.Text, starred ? ImGui.GetColorU32(Gold) : ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
+            if (ImGui.Button($"{FontAwesomeIcon.Star.ToIconString()}##favorite", new Vector2(size, size)))
+            {
+                if (!configuration.Favorites.Remove(key))
+                    configuration.Favorites.Add(key);
+                configuration.Save();
+            }
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(starred ? "Remove from favorites" : "Add to favorites");
     }
 
     private void DrawMateria(GearSet shown)
