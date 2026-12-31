@@ -75,9 +75,8 @@ public static class Stats
         var healer = main == "mind";
         var magic = healer || main == "intelligence";
         var speed = magic ? "spellspeed" : "skillspeed";
-        var damage = magic ? "wdMag" : "wdPhys";
 
-        var shown = new List<string> { damage, main, "vitality", "crit", "determination", "dhit", speed };
+        var shown = new List<string> { main, "vitality", "crit", "determination", "dhit", speed };
         if (job is "PLD" or "WAR" or "DRK" or "GNB")
             shown.Add("tenacity");
         if (healer)
@@ -86,7 +85,7 @@ public static class Stats
         var totals = shown.ToDictionary(stat => stat, _ => 0);
         totals[main] = at.Main * body.MainModifier / 100 + body.MainRace;
         totals["vitality"] = at.Main * body.VitalityModifier / 100 + body.VitalityRace;
-        foreach (var stat in shown.Skip(3))
+        foreach (var stat in shown.Skip(2))
             totals[stat] = stat is "determination" or "piety" ? at.Main : at.Sub;
 
         foreach (var item in items)

@@ -46,7 +46,7 @@ int Value(string name) => lines.First(l => l.Name == name).Value;
 Check("materia stop at the item's cap", Value("CRT") == 420 + 200 && Value("DET") == 440 + 200);
 Check("main stat and vitality get the job, the food and the party bonus",
     Value("STR") == (462 + 100) * 105 / 100 && Value("VIT") == (484 + 100 + 58) * 105 / 100);
-Check("a tank sees skill speed and tenacity", lines.Select(l => l.Name).SequenceEqual(["WD", "STR", "VIT", "CRT", "DET", "DH", "SKS", "TEN"]));
+Check("a tank sees skill speed and tenacity", lines.Select(l => l.Name).SequenceEqual(["STR", "VIT", "CRT", "DET", "DH", "SKS", "TEN"]));
 Check("base speed gives a 2.50 recast and base crit 5%", lines.First(l => l.Name == "SKS").Detail == "GCD 2.50" &&
     Stats.Total("PCT", 100, 0, new Body(115, 100), [], []).First(l => l.Name == "CRT").Detail == "5.0% x1.40");
 Check("food says what it raises", Stats.Describe([new Bonus("crit", 10, 91)]) == "CRT +10% (max 91)");

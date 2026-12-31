@@ -117,9 +117,6 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level, 
                 Add(item.BaseParamSpecial[i].RowId, item.BaseParamValueSpecial[i]);
         }
 
-        values["wdPhys"] = values.GetValueOrDefault("wdPhys") + item.DamagePhys;
-        values["wdMag"] = values.GetValueOrDefault("wdMag") + item.DamageMag;
-
         var own = item.LevelItem.RowId;
         var synced = sync > 0 && sync < own;
         if (Sheet<ItemLevel>().GetRowOrDefault(synced ? (uint)sync : own) is not { } level)
@@ -139,8 +136,6 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level, 
 
         if (synced)
         {
-            caps["wdPhys"] = level.PhysicalDamage;
-            caps["wdMag"] = level.MagicalDamage;
             foreach (var stat in values.Keys.ToList())
             {
                 if (caps.TryGetValue(stat, out var cap))
