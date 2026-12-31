@@ -117,15 +117,12 @@ internal sealed class BisWindow : Window
 
         DrawSet(current.Sets);
 
-        ImGui.Separator();
         var page = current.Sets[set].Page;
-        var site = Etro.Owns(page) ? "Etro" : "XivGear";
-        ImGui.TextDisabled($"Sets from The Balance and {site}");
         if (page.Length == 0)
             return;
 
-        ImGui.SameLine();
-        if (ImGui.SmallButton($"Open in {site}"))
+        ImGui.Separator();
+        if (ImGui.SmallButton(Etro.Owns(page) ? "Open in etro.gg" : "Open in xivgear.app"))
             Util.OpenLink(page);
     }
 
@@ -478,6 +475,9 @@ internal sealed class BisWindow : Window
             case StepKind.Where:
                 Symbol(FontAwesomeIcon.MapMarkerAlt);
                 break;
+            case StepKind.Gone:
+                Symbol(FontAwesomeIcon.Ban);
+                break;
             case StepKind.Relic:
                 Symbol(FontAwesomeIcon.Scroll);
                 break;
@@ -487,7 +487,7 @@ internal sealed class BisWindow : Window
                 break;
         }
 
-        if (step.Kind is not (StepKind.Drop or StepKind.Where or StepKind.Relic))
+        if (step.Kind is not (StepKind.Drop or StepKind.Where or StepKind.Relic or StepKind.Gone))
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (Size * scale - ImGui.GetTextLineHeight()) / 2);
         ImGui.TextUnformatted(step.Text);
 

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Threading.Tasks;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
@@ -37,7 +38,9 @@ public sealed class Plugin : IDalamudPlugin
         this.chat = chat;
 
         library = new BisLibrary(log);
-        var book = new ItemBook(data.Excel, data.GetFile<LgbFile>);
+        using var sources = typeof(Plugin).Assembly.GetManifestResourceStream("item-sources.json")!;
+        using var reader = new StreamReader(sources);
+        var book = new ItemBook(data.Excel, data.GetFile<LgbFile>, Origins.Parse(reader.ReadToEnd()));
         window = new BisWindow(library, book, Task.Run(book.Prepare), textures);
         windows.AddWindow(window);
 

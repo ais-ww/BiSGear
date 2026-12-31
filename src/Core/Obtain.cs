@@ -27,17 +27,22 @@ public enum StepKind
     SavageDrop,
     Or,
     Relic,
+    Gone,
 }
 
 public sealed record Step(StepKind Kind, uint Item, string Text, IReadOnlyList<Step> From, uint Icon = 0);
+
+public sealed record Named(uint Item, string Name);
 
 public interface IItemSources
 {
     IReadOnlyList<Exchange> Exchanges(uint item);
     Crafter? Crafter(uint item);
-    uint? GilShop(uint item);
     Vendor? VendorFor(uint shop);
     Duty? DropsIn(uint book);
+    Duty Duty(string name);
+    Named? Augmented(uint item);
+    Origin Origin(uint item);
     string? Relic(uint item);
 }
 
@@ -54,12 +59,29 @@ public static partial class Obtain
         if (sources.Relic(item) is { } relic)
             return [new Step(StepKind.Relic, 0, relic, [])];
 
+        if (sources.Origin(item) is { Gone: true } origin)
+            return Gone(item, origin, sources);
+
         var steps = Steps(item, sources, Depth);
         return steps.Count > 0 ? steps : [new Step(StepKind.Drop, 0, "Duty drop or quest", [])];
     }
 
-    private static Exchange? Best(uint item, IItemSources sources) =>
-        sources.Exchanges(item).Where(e => e.Costs.Count > 0).OrderBy(Rank).FirstOrDefault();
+    private static IReadOnlyList<Step> Gone(uint item, Origin origin, IItemSources sources)
+    {
+        List<Step> steps = [new Step(StepKind.Gone, 0, "No longer obtainable", [])];
+        if (origin.Note.Length > 0)
+            steps.Add(Where(origin.Note));
+        if (sources.Augmented(item) is { } better)
+            steps.Add(new Step(StepKind.Item, better.Item, $"{better.Name} instead", Steps(better.Item, sources, Depth - 1)));
+        return steps;
+    }
+
+    private static Step Where(string text) => new(StepKind.Where, 0, text, []);
+
+    private static Exchange? Best(uint item, IItemSources sources) => sources.Exchanges(item)
+        .Where(e => e.Costs.Any(c => c.Item != Gil) && !e.Costs.Any(c => sources.Origin(c.Item).Gone))
+        .OrderBy(Rank)
+        .FirstOrDefault();
 
     private static string Tomestone(string name) => name.Replace("Allagan Tomestone of ", "");
 
@@ -68,29 +90,39 @@ public static partial class Obtain
         if (sources.Crafter(item) is { } crafter)
             return [new Step(StepKind.Crafted, item, $"Crafted ({crafter.Name})", [], crafter.Icon)];
 
-        var best = Best(item, sources);
-        if ((best == null || Rank(best) == 3) && sources.GilShop(item) is { } shop)
-        {
-            var from = sources.VendorFor(shop) is { } seller ? $" from {seller.Name} - {seller.Place}" : " from a vendor";
-            return [new Step(StepKind.Vendor, Gil, $"Buy for gil{from}", [])];
-        }
+        var origin = sources.Origin(item);
+        var drops = origin.Duties.Select(name => Drop(sources.Duty(name))).ToList();
+        var trade = Trade(item, sources, depth, drops);
 
-        if (best == null)
+        if (origin.Note.Length > 0 && !trade.Any(step => step.Kind == StepKind.Where))
+            trade.Add(Where(origin.Note));
+
+        if (drops.Count == 0 || trade.Count == 0)
+            return [.. drops, .. trade];
+        return trade.All(step => step.Kind == StepKind.Where)
+            ? [.. drops, .. trade]
+            : [.. drops, new Step(StepKind.Or, 0, "OR", []), .. trade];
+    }
+
+    private static Step Drop(Duty duty) => duty.Icon == 0
+        ? new Step(StepKind.Drop, 0, $"Drop from {duty.Name}", [])
+        : new Step(StepKind.SavageDrop, 0, $"Drop from {duty.Name}", [], duty.Icon);
+
+    private static List<Step> Trade(uint item, IItemSources sources, int depth, List<Step> drops)
+    {
+        if (Best(item, sources) is not { } best)
             return [];
 
-        var steps = best.Costs.Select(cost => ToStep(cost, sources, depth - 1)).ToList();
+        var costs = best.Costs.Where(c => c.Item != Gil).ToList();
+        var steps = costs.Select(cost => ToStep(cost, sources, depth - 1)).ToList();
         if (sources.VendorFor(best.Shop) is { } vendor)
         {
-            var trade = best.Costs.Count switch { 1 => "Trade", 2 => "Trade both", _ => "Trade them all" };
-            steps.Add(new Step(StepKind.Where, 0, $"{trade} at {vendor.Name} - {vendor.Place}", []));
+            var verb = costs.Count switch { 1 => "Trade", 2 => "Trade both", _ => "Trade them all" };
+            steps.Add(Where($"{verb} at {vendor.Name} - {vendor.Place}"));
         }
 
-        if (best.Costs is [var only] && Floor(only.Name) != null && sources.DropsIn(only.Item) is { } duty)
-            steps.InsertRange(0,
-            [
-                new Step(StepKind.SavageDrop, 0, $"Drop from {duty.Name}", [], duty.Icon),
-                new Step(StepKind.Or, 0, "OR", []),
-            ]);
+        if (drops.Count == 0 && costs is [var only] && Floor(only.Name) != null && sources.DropsIn(only.Item) is { } duty)
+            drops.Add(Drop(duty));
         return steps;
     }
 

@@ -166,7 +166,6 @@ game.Duties[100] = new Duty("Heavyweight M2", 5);
 Check("a savage drop comes before its books", Obtain.Steps(10, game) is
     [{ Kind: StepKind.SavageDrop, Text: "Drop from Heavyweight M2", Icon: 5 }, { Kind: StepKind.Or }, { Kind: StepKind.Book }]);
 game.Vendors[1] = new Vendor("Hhihwi", "Solution Nine");
-game.Gil[50] = 1;
 game.Shop = 1;
 game.Add(12, new Cost(100, "AAC Illustrated: HW Edition II", 4, false));
 game.Add(13, new Cost(20, "Old Coat", 1, false), new Cost(21, "Twine", 1, false));
@@ -174,7 +173,25 @@ Check("the vendor follows the books it trades", Obtain.Steps(12, game) is
     [{ Kind: StepKind.SavageDrop }, { Kind: StepKind.Or }, { Kind: StepKind.Book }, { Kind: StepKind.Where, Text: "Trade at Hhihwi - Solution Nine" }]);
 Check("a two part trade says both", Obtain.Steps(13, game) is
     [_, _, { Kind: StepKind.Where, Text: "Trade both at Hhihwi - Solution Nine" }]);
-Check("gil items name their vendor", Show(Obtain.Steps(50, game)) == "Buy for gil from Hhihwi - Solution Nine");
+game.Add(50, new Cost(1, "Gil", 100, false));
+game.Add(51, new Cost(1, "Gil", 100, false), new Cost(20, "Old Coat", 1, false));
+Check("gil is never shown", Show(Obtain.Steps(50, game)) == "Duty drop or quest" && !Show(Obtain.Steps(51, game)).Contains("Gil"));
+game.Known[70] = new Origin(["Lapis Manalis"]);
+Check("a dungeon piece names its dungeon", Show(Obtain.Steps(70, game)) == "Drop from Lapis Manalis");
+game.Known[104] = new Origin(["Abyssos: The Eighth Circle (Savage)"]);
+game.Add(71, new Cost(104, "Abyssos Mythos IV", 8, false));
+Check("a book says which raid drops it", Obtain.Steps(71, game) is
+    [{ Kind: StepKind.Item, From: [{ Text: "Drop from Abyssos: The Eighth Circle (Savage)" }] }, { Kind: StepKind.Where }]);
+game.Known[72] = new Origin([], Gone: true);
+game.Better[72] = new Named(73, "Augmented Ring");
+game.Add(73, new Cost(101, "Allagan Tomestone of Poetics", 375, true));
+game.Add(73, new Cost(72, "Ring", 1, false), new Cost(102, "Sack of Nuts", 1, false));
+Check("a piece that is gone points at its augmented version, bought without it", Obtain.Steps(72, game) is
+    [{ Kind: StepKind.Gone }, { Kind: StepKind.Item, Text: "Augmented Ring instead", From: [{ Kind: StepKind.Tomestone }, { Kind: StepKind.Where }] }]);
+game.Known[74] = new Origin([], "Reward of the quest Enter the Viper");
+Check("a note stands in when there is no vendor or duty", Show(Obtain.Steps(74, game)) == "Reward of the quest Enter the Viper");
+Check("the sources file is read", Origins.Parse("""{"5":{"duty":["A"],"note":"B","gone":true},"6":{}}""") is var parsed &&
+    parsed[5] is { Note: "B", Gone: true, Duties: ["A"] } && parsed[6] is { Gone: false, Duties: [] });
 Check("every job has the main stat its potion raises",
     Catalog.MainStat("PLD") == "Strength" && Catalog.MainStat("VPR") == "Dexterity" &&
     Catalog.MainStat("SGE") == "Mind" && Catalog.MainStat("PCT") == "Intelligence");
@@ -206,11 +223,18 @@ internal sealed class FakeSources : IItemSources
 
     public Crafter? Crafter(uint item) => Crafted.GetValueOrDefault(item);
 
-    public Dictionary<uint, uint> Gil { get; } = [];
+    public Dictionary<uint, Origin> Known { get; } = [];
+
+    public Dictionary<uint, Named> Better { get; } = [];
+
+    public Origin Origin(uint item) => Known.GetValueOrDefault(item) ?? BiSGear.Core.Origin.None;
+
+    public Named? Augmented(uint item) => Better.GetValueOrDefault(item);
+
+    public Duty Duty(string name) => new(name, 0);
 
     public Dictionary<uint, Vendor> Vendors { get; } = [];
 
-    public uint? GilShop(uint item) => Gil.TryGetValue(item, out var shop) ? shop : null;
 
     public Vendor? VendorFor(uint shop) => Vendors.GetValueOrDefault(shop);
 

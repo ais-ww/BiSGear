@@ -15,7 +15,8 @@ internal sealed record ItemInfo(string Name, uint Icon, int Level, IReadOnlyList
 
 internal sealed record MateriaInfo(string Stat, string Short, int Value, string Key);
 
-internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) : IItemSources
+internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level, IReadOnlyDictionary<uint, Origin> origins)
+    : IItemSources
 {
     private const uint FirstCrafter = 8;
     private const uint JobIcons = 62000;
@@ -26,7 +27,8 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) 
     private Dictionary<uint, Crafter>? crafters;
     private Dictionary<uint, Duty>? drops;
     private Dictionary<uint, MateriaInfo>? materia;
-    private Dictionary<uint, uint>? gil;
+    private Dictionary<string, Duty>? duties;
+    private Dictionary<string, uint>? augmented;
     private Dictionary<uint, List<uint>>? sellers;
     private Dictionary<uint, string>? places;
     private readonly Dictionary<string, uint> potions = [];
@@ -36,7 +38,8 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) 
     {
         Materia(0);
         Crafter(0);
-        GilShop(0);
+        Duty("");
+        Augmented(0);
         DropsIn(0);
         Exchanges(0);
         foreach (var job in Catalog.Jobs)
@@ -182,7 +185,7 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) 
 
         var kind = $" Gemdraught of {stat}";
         return potions[stat] = Sheet<Item>()
-            .Where(item => Named(item.Name.ExtractText(), "Grade ") && item.Name.ExtractText().EndsWith(kind, StringComparison.Ordinal))
+            .Where(item => StartsWith(item.Name.ExtractText(), "Grade ") && item.Name.ExtractText().EndsWith(kind, StringComparison.Ordinal))
             .OrderByDescending(item => item.LevelItem.RowId)
             .Select(item => item.RowId)
             .FirstOrDefault();
@@ -233,10 +236,10 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) 
         if (drops == null)
         {
             var books = Sheet<Item>()
-                .Where(item => Named(item.Name.ExtractText(), "AAC Illustrated:") && Obtain.Floor(item.Name.ExtractText()) != null)
+                .Where(item => StartsWith(item.Name.ExtractText(), "AAC Illustrated:") && Obtain.Floor(item.Name.ExtractText()) != null)
                 .Select(item => item.RowId);
             var duties = Sheet<ContentFinderCondition>()
-                .Where(duty => Named(duty.Name.ExtractText(), "AAC ") && duty.Name.ExtractText().EndsWith("(Savage)"))
+                .Where(duty => StartsWith(duty.Name.ExtractText(), "AAC ") && duty.Name.ExtractText().EndsWith("(Savage)"))
                 .Select(duty => new Duty(duty.Name.ExtractText(), duty.ContentType.ValueNullable?.Icon ?? 0));
             drops = books.Zip(duties).ToDictionary(pair => pair.First, pair => pair.Second);
         }
@@ -244,18 +247,37 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) 
         return drops.GetValueOrDefault(book);
     }
 
-    private static bool Named(string name, string start) => name.StartsWith(start, StringComparison.Ordinal);
+    private static bool StartsWith(string name, string start) => name.StartsWith(start, StringComparison.Ordinal);
 
-    public uint? GilShop(uint item)
+    public Origin Origin(uint item) => origins.GetValueOrDefault(item) ?? Core.Origin.None;
+
+    public Duty Duty(string name)
     {
-        if (gil == null)
+        if (duties == null)
         {
-            gil = [];
-            foreach (var row in excel.GetSubrowSheet<GilShopItem>(Language.None).SelectMany(rows => rows))
-                gil.TryAdd(row.Item.RowId, row.RowId);
+            duties = new Dictionary<string, Duty>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in Sheet<ContentFinderCondition>())
+            {
+                var title = row.Name.ExtractText();
+                if (title.Length > 0)
+                    duties.TryAdd(title, new Duty(title, row.ContentType.ValueNullable?.Icon ?? 0));
+            }
         }
 
-        return gil.TryGetValue(item, out var shop) ? shop : null;
+        return duties.TryGetValue(name, out var duty) ? duty with { Name = name } : new Duty(name, 0);
+    }
+
+    public Named? Augmented(uint item)
+    {
+        augmented ??= Sheet<Item>()
+            .Where(row => StartsWith(row.Name.ExtractText(), "Augmented "))
+            .GroupBy(row => row.Name.ExtractText())
+            .ToDictionary(group => group.Key, group => group.First().RowId);
+        if (Sheet<Item>().GetRowOrDefault(item) is not { } plain)
+            return null;
+
+        var name = $"Augmented {plain.Name.ExtractText()}";
+        return augmented.TryGetValue(name, out var better) ? new Named(better, name) : null;
     }
 
     public Vendor? VendorFor(uint shop)
@@ -370,7 +392,7 @@ internal sealed class ItemBook(ExcelModule excel, Func<string, LgbFile?> level) 
         var result = new Dictionary<uint, List<Exchange>>();
         foreach (var shop in Sheet<SpecialShop>())
         {
-            var indexed = shop.UseCurrencyType is 4 or 16;
+            var indexed = shop.UseCurrencyType is 2 or 4 or 16;
             foreach (var entry in shop.Item)
             {
                 var costs = new List<Cost>();
