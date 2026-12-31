@@ -1,0 +1,10 @@
+{
+  "Author": "Ais",
+  "Name": "BiS Gear",
+  "Punchline": "Shows best in slot sets for every job, directly in game.",
+  "Description": "Choose the best in slot gear for your job, with materia and consumables, and see where to get each piece.\nSets come from The Balance, XivGear and Etro.\n\nType /bis to open it.",
+  "ApplicableVersion": "any",
+  "Tags": ["best in slot", "gear", "materia"],
+  "RepoUrl": "https://github.com/ais-ww/BiSGear",
+  "IconUrl": "https://raw.githubusercontent.com/ais-ww/BiSGear/main/images/icon.png"
+}

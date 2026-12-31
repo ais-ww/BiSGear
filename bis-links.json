@@ -1,0 +1,92 @@
+{
+  "PLD": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["9e283c04-39af-4b86-b5b9-22f1f58a18f1"] }
+  ],
+  "WAR": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["8ff0fa80-bd1b-4a89-999a-1e17f2f0eae8"] }
+  ],
+  "DRK": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["db4e2cea-2520-4885-ae8a-0c5270c81187"] }
+  ],
+  "GNB": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["5cff0518-52bd-49d4-bc2d-eb5defc530b1"] }
+  ],
+  "WHM": [
+    { "name": "Savage", "links": ["73551d94-354a-4e30-9205-5d52d2efaf3f"] },
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["f5a6ab53-cb53-4038-8636-9a1bee68a60c", "ad739678-0688-4db9-b050-97384520c63a"] },
+    { "name": "Futures Rewritten (FRU)", "links": ["fa2d771d-3d1a-4aa9-8194-974271c58105", "8ac8ddf0-2fb2-45b3-aafd-c8e182000be2", "e08af1db-b169-4a81-bcc9-9150dc044427", "c84016a0-1956-4681-a564-bf59dbd27770"] },
+    { "name": "The Omega Protocol (TOP)", "links": ["1e14df55-3f27-4fdc-acd9-597d92215862"] },
+    { "name": "Dragonsong's Reprise (DSR)", "links": ["78913d36-0651-481e-a0af-ffe55dff2a21", "b1c26b89-d393-49a4-84aa-1136501cd91c"] }
+  ],
+  "SCH": [
+    { "name": "Savage", "links": ["a336bb11-552d-4634-b08f-cb3b4657bb61"] },
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["9193cf4b-7251-4b48-a16c-ea0981d1cf86", "ad739678-0688-4db9-b050-97384520c63a"] },
+    { "name": "Dancing Mad (DMU)", "links": ["ffd3b151-f71a-43dd-a201-470637ba9abf", "4d43ba38-719d-4e85-9931-a49b551dc0c6"] },
+    { "name": "Futures Rewritten (FRU)", "links": ["6bb5fbca-35e6-4142-8bf0-9b50b80e900e"] }
+  ],
+  "AST": [
+    { "name": "Savage", "links": ["ef2cd3c9-7a44-42bb-9f8a-2815fa0e842d", "6281c579-48ce-408e-9859-2dacb4c1c140", "7f1cf8c9-a907-4d2d-8906-d5653425980a", "c2dc4aff-30f2-4119-b938-682ffc6efcd9", "bb2f9fe5-b3f6-45e9-aeaf-f25dbd156b01"] },
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["9e8f67e8-78af-4f69-b799-6d498dfe68ae", "ad739678-0688-4db9-b050-97384520c63a"] },
+    { "name": "Dancing Mad (DMU)", "links": ["37c3246f-a59b-4f45-ab9f-959b6f34996f"] },
+    { "name": "Futures Rewritten (FRU)", "links": ["b7e8297d-e4f8-421b-9400-dcace3666597", "371125fe-a34c-4fc6-972b-ad25ef50004d", "3ddfd0c8-c6e0-4856-9e5f-e064687fc88a", "c2264200-aa9f-4c1f-a467-07dbb25d290b"] },
+    { "name": "The Omega Protocol (TOP)", "links": ["2eacb6a0-d19a-446e-9029-7ef6986cc5d0"] }
+  ],
+  "SGE": [
+    { "name": "Savage", "links": ["9819c827-f701-4aec-8b21-2f46e37cb1e6", "cb86be25-c3c0-4abf-b63c-a1967f34d73e", "5a21d4d0-b46d-4f3a-92c1-b49b36455af9", "aa469de7-d685-4b6a-be2c-789961204c42"] },
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["2dc6d1bd-915d-4a46-8f24-d6b722f89763", "ad739678-0688-4db9-b050-97384520c63a"] },
+    { "name": "Futures Rewritten (FRU)", "links": ["326bbcc1-6390-484e-91a7-c608eeba192e", "f5d6235f-4517-4328-9cb5-370d9d3c931f"] }
+  ],
+  "MNK": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["25f6854f-de9c-4304-a2df-183e64350505"] }
+  ],
+  "DRG": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["d18f6f1e-94fe-4c54-8fe6-1330ea340a0a"] },
+    { "name": "The Omega Protocol (TOP)", "links": ["cdc91c70-9a72-423c-8a73-a1651d67ccc5"] },
+    { "name": "Dragonsong's Reprise (DSR)", "links": ["etro:0ef3d6d5-4b29-4407-a415-ff238494a049"] },
+    { "name": "The Epic of Alexander (TEA)", "links": ["8c507309-aa81-4eb8-be3e-184f4a5767fe"] },
+    { "name": "The Weapon's Refrain (UWU)", "links": ["etro:ce9e422b-df7b-4147-93a5-ca35da2e510d"] },
+    { "name": "The Unending Coil (UCoB)", "links": ["etro:8054bcc7-c8c2-4915-9394-41583d763247"] }
+  ],
+  "NIN": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["e77ba13d-9491-4620-89bd-f07fc160190d"] }
+  ],
+  "SAM": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["a85c9bd3-07f3-4b65-8394-f406bf4b7bb8"] }
+  ],
+  "RPR": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["3c26ce92-dc79-465b-963a-3a8e6151d605"] },
+    { "name": "Criterion: Rokkon / AloAlo", "links": ["4c2ff1e7-b74d-4264-bffd-3968f9f825a0"] },
+    { "name": "Criterion: Merchant's Tale", "links": ["16328f8d-66f0-45e5-8a00-f191996bb1dd"] }
+  ],
+  "VPR": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["85bc6398-9a47-42ea-9401-7c8409855350"] }
+  ],
+  "BRD": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["e5add872-098e-42b1-8f08-59fc52dde39a"] }
+  ],
+  "MCH": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["eb80d89f-16f9-4787-bbcf-4afc196835b5"] }
+  ],
+  "DNC": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["8f978dad-59b8-4d63-9361-19c27b045942"] }
+  ],
+  "BLM": [
+    { "name": "Savage", "links": ["b85e6a8c-446e-45f8-bbf9-0c66267dc6c6", "121f8038-97f8-4049-a60e-ddc1ba1c9379", "9163946b-bf66-4f04-88e8-085c0de747c3", "98a28ada-28d0-42ac-af78-605bd4813272", "1d260dda-407f-4410-8f96-b520feb17fec", "5fd7900b-7950-4f3b-a5af-2d5af9cea891", "36373602-51ae-4ade-b708-d504fd75ad66", "ee84489e-c9c2-47b7-bea7-f9a9b4c617cd", "52b55b28-92a4-4872-933a-a2145a04e688"] },
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["23060a67-f1f9-4ecf-a9bb-41f8335558ab"] },
+    { "name": "Futures Rewritten (FRU)", "links": ["f83e8415-c192-4e91-84df-09c70a47f3d1", "8b29ebd6-d3c5-4aa2-abd0-302e05546c72", "23150c3b-89e4-4246-b6f7-ac0d348d0435"] },
+    { "name": "The Omega Protocol (TOP)", "links": ["6480ebbb-a180-4401-a7c9-650d253c65b7"] },
+    { "name": "Dragonsong's Reprise (DSR)", "links": ["d1d8c2a1-da5b-4441-b047-5427ff4e8fe5", "307bf5a3-d871-42f5-8095-ecd17b8ef823"] },
+    { "name": "The Epic of Alexander (TEA)", "links": ["9931b80b-57da-43b6-b70f-59bc96db8960", "b824f085-d51f-4add-a3c2-718fb459ccd9"] },
+    { "name": "The Weapon's Refrain (UWU)", "links": ["f7cd7e23-8e42-4ea8-bc45-5e4379f88d7e", "d3ca3621-1144-49da-88eb-2e2cccfa675e"] },
+    { "name": "The Unending Coil (UCoB)", "links": ["1a5555e9-c0da-44fd-bcef-655fb3892bd9", "167e3fe7-6f6d-438b-87bc-856b5cb852b7"] }
+  ],
+  "SMN": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["755a3606-6293-4170-bf01-a4ea3227aaaa"] }
+  ],
+  "RDM": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["e6fd3e28-349b-4938-9027-6a1c7686ab63"] }
+  ],
+  "PCT": [
+    { "name": "The Cloud of Darkness Min. ilvl (CoD)", "links": ["30af33b7-3711-48a9-ab0a-28fdd6ae7fc4"] }
+  ]
+}
