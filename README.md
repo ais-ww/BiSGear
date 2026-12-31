@@ -6,7 +6,9 @@ A Dalamud plugin for Final Fantasy XIV.
 
 Display the best in slot gear for your job, including materia and consumables, and see where to get each piece.
 
-Type `/bis` to open it. Sets come from The Balance, XivGear and Etro.
+Type `/bis` to open it.
+
+Sets come from The Balance.
 
 ## Repository
 
