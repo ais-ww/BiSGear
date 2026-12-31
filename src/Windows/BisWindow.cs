@@ -122,16 +122,6 @@ internal sealed class BisWindow : Window
             ImGui.TextDisabled(note);
 
         var drawn = DrawSet(current);
-        var comments = SheetParser.Comments(current.Sets, drawn);
-        if (comments.Length > 0)
-        {
-            ImGui.Separator();
-            ImGui.TextUnformatted("Set description:");
-            using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + Width * scale);
-            using var color = ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled));
-            ImGui.TextUnformatted(comments);
-        }
-
         var page = drawn.Page;
         if (page.Length == 0)
             return;
@@ -188,6 +178,8 @@ internal sealed class BisWindow : Window
             }
         }
 
+        DrawComments(SheetParser.Comments(section.Sets, shown));
+
         var row = ImGui.GetCursorPos();
         var frame = ImGui.GetFrameHeight();
         ImGui.SetCursorPosX(row.X + Width * ImGuiHelpers.GlobalScale - frame);
@@ -200,6 +192,18 @@ internal sealed class BisWindow : Window
 
         DrawGear(shown);
         return shown;
+    }
+
+    private static void DrawComments(string comments)
+    {
+        if (comments.Length == 0)
+            return;
+
+        ImGui.TextUnformatted("Set description:");
+        using (ImRaii.TextWrapPos(ImGui.GetCursorPosX() + Width * ImGuiHelpers.GlobalScale))
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            ImGui.TextUnformatted(comments);
+        ImGui.Separator();
     }
 
     private void Star(string key, float size)

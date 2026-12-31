@@ -1,6 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.3.8.0</Version>
+    <Version>0.3.9.0</Version>
     <Description>Best in slot sets for every job, in game.</Description>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
